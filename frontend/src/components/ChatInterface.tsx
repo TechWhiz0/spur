@@ -80,11 +80,10 @@ function ChatInterface() {
     }
   };
 
-  // Helper function to make API request with retry logic
+  // Helper function to make API request
   const makeRequest = async (
     message: string,
-    currentSessionId: string | null,
-    retryAttempt: number = 0
+    currentSessionId: string | null
   ): Promise<any> => {
     const response = await fetch(`${API_BASE_URL}/chat/message`, {
       method: "POST",
@@ -159,7 +158,7 @@ function ChatInterface() {
     setIsLoading(true);
 
     try {
-      const data = await makeRequest(trimmedInput, sessionId, retryAttempt);
+      const data = await makeRequest(trimmedInput, sessionId);
 
       // Clear any retry countdown
       if (retryTimeoutRef.current) {
@@ -374,7 +373,7 @@ function ChatInterface() {
         />
         <button
           className="send-button"
-          onClick={sendMessage}
+          onClick={() => sendMessage()}
           disabled={!input.trim() || isLoading}
         >
           {isLoading ? (
