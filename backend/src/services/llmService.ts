@@ -1,22 +1,24 @@
-import { GoogleGenerativeAI } from '@google/generative-ai';
-import dotenv from 'dotenv';
+import OpenAI from "openai";
+import dotenv from "dotenv";
 
 dotenv.config();
 
-const geminiApiKey = process.env.GEMINI_API_KEY;
+const openaiApiKey = process.env.OPENAI_API_KEY;
 
-if (!geminiApiKey) {
+if (!openaiApiKey) {
   // Fail fast on startup if the API key is missing
   // This will surface clearly in server logs
   console.warn(
-    'GEMINI_API_KEY is not set. LLM replies will fail until it is configured.'
+    "OPENAI_API_KEY is not set. LLM replies will fail until it is configured."
   );
 }
 
-const genAI = new GoogleGenerativeAI(geminiApiKey || '');
+const openai = new OpenAI({
+  apiKey: openaiApiKey,
+});
 
 export interface Message {
-  role: 'user' | 'assistant' | 'system';
+  role: "user" | "assistant" | "system";
   content: string;
 }
 
@@ -53,103 +55,77 @@ export async function generateReply(
   userMessage: string
 ): Promise<string> {
   try {
-    if (!geminiApiKey) {
+    if (!openaiApiKey) {
       const err: any = new Error(
-        'GEMINI_API_KEY is not configured on the server.'
+        "OPENAI_API_KEY is not configured on the server."
       );
       err.statusCode = 500;
       throw err;
     }
 
-    const model = genAI.getGenerativeModel({
-      model: 'gemini-2.0-flash-exp',
-      // We include system instructions directly in the prompt for simplicity
+    const messages: OpenAI.Chat.Completions.ChatCompletionMessageParam[] = [
+      { role: "system", content: SYSTEM_PROMPT },
+      ...conversationHistory.map((msg) => ({
+        role: msg.role,
+        content: msg.content,
+      })),
+      { role: "user", content: userMessage },
+    ];
+
+    const completion = await openai.chat.completions.create({
+      model: "gpt-4o-mini",
+      messages,
+      max_tokens: 500,
+      temperature: 0.7,
     });
 
-    const historyText =
-      conversationHistory
-        .map((msg) => {
-          const speaker =
-            msg.role === 'user'
-              ? 'Customer'
-              : msg.role === 'assistant'
-              ? 'Agent'
-              : 'System';
-          return `${speaker}: ${msg.content}`;
-        })
-        .join('\n') || 'No previous conversation.';
-
-    const fullPrompt = `${SYSTEM_PROMPT}
-
-Conversation so far:
-${historyText}
-
-Customer: ${userMessage}
-
-Agent:`;
-
-    const result = await model.generateContent({
-      contents: [
-        {
-          role: 'user',
-          parts: [{ text: fullPrompt }],
-        },
-      ],
-      generationConfig: {
-        maxOutputTokens: 500,
-        temperature: 0.7,
-      },
-    });
-
-    const reply = result.response.text();
+    const reply = completion.choices[0]?.message?.content;
 
     if (!reply) {
-      throw new Error('No reply generated from Gemini');
+      throw new Error("No reply generated from OpenAI");
     }
 
     return reply.trim();
   } catch (error: any) {
-    console.error('Gemini API error:', error);
+    console.error("OpenAI API error:", error);
 
-    // Handle specific error cases - Gemini errors usually include status / code
+    // Handle specific error cases - check both status and statusCode
     const statusCode =
       error.status || error.statusCode || error.response?.status;
 
-    if (statusCode === 401 || statusCode === 403) {
+    if (statusCode === 401) {
       const customError: any = new Error(
-        'Invalid Gemini API key or insufficient permissions. Please check your GEMINI_API_KEY configuration.'
+        "Invalid API key. Please check your OpenAI API key configuration."
       );
       customError.statusCode = 401;
       throw customError;
     }
     if (statusCode === 429) {
       const customError: any = new Error(
-        'Rate limit exceeded for Gemini API. Please try again in a moment.'
+        "Rate limit exceeded. Please try again in a moment."
       );
       customError.statusCode = 429;
       throw customError;
     }
     if (statusCode === 500 || statusCode === 503) {
       const customError: any = new Error(
-        'Gemini service is temporarily unavailable. Please try again later.'
+        "OpenAI service is temporarily unavailable. Please try again later."
       );
       customError.statusCode = statusCode;
       throw customError;
     }
-    if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') {
+    if (error.code === "ECONNABORTED" || error.code === "ETIMEDOUT") {
       const customError: any = new Error(
-        'Request to Gemini timed out. Please try again.'
+        "Request timed out. Please try again."
       );
       customError.statusCode = 408;
       throw customError;
     }
 
     const customError: any = new Error(
-      error.message ||
-        'Failed to generate reply from Gemini. Please try again later.'
+      error.message || "Failed to generate reply. Please try again later."
     );
     customError.statusCode = 500;
     throw customError;
   }
 }
-

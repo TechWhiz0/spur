@@ -1,10 +1,10 @@
 # AI Live Chat Agent
 
-A modern web application featuring an AI-powered customer support chat interface. Built with Node.js, TypeScript, React, and PostgreSQL, integrated with Google Gemini API.
+A modern web application featuring an AI-powered customer support chat interface. Built with Node.js, TypeScript, React, and PostgreSQL, integrated with OpenAI GPT API.
 
 ## 🚀 Features
 
-- **Real-time AI Chat**: Interactive chat interface powered by Google Gemini 2.0 Flash
+- **Real-time AI Chat**: Interactive chat interface powered by OpenAI GPT-4o-mini
 - **Conversation Persistence**: All conversations and messages are stored in PostgreSQL
 - **Session Management**: Conversations persist across page reloads using session IDs
 - **Modern UI**: Beautiful, responsive chat interface with smooth animations
@@ -17,7 +17,7 @@ A modern web application featuring an AI-powered customer support chat interface
 - Node.js (v18 or higher)
 - npm or yarn
 - PostgreSQL database (or use the provided Neon connection string)
-- Google Gemini API key (free tier available)
+- OpenAI API key
 
 ## 🛠️ Setup Instructions
 
@@ -47,13 +47,13 @@ Create a `.env` file in the `backend` directory:
 ```env
 PORT=3001
 DATABASE_URL=your_DB
-GEMINI_API_KEY=your_gemini_api_key_here
+OPENAI_API_KEY=your_openai_api_key_here
 ```
 
 **Note**:
 
-- The database URL is provided above
-- Get your free Gemini API key from [Google AI Studio](https://makersuite.google.com/app/apikey)
+- The database URL should be your PostgreSQL connection string
+- Get your OpenAI API key from [OpenAI Platform](https://platform.openai.com/api-keys)
 - Make sure to keep your `.env` file secure and never commit it to version control
 
 Run database migrations:
@@ -110,7 +110,7 @@ assignment/
 │   │   ├── routes/
 │   │   │   └── chat.ts             # Chat API routes
 │   │   ├── services/
-│   │   │   ├── llmService.ts      # Gemini API integration
+│   │   │   ├── llmService.ts      # OpenAI API integration
 │   │   │   └── conversationService.ts  # Database operations
 │   │   └── index.ts               # Express server entry point
 │   ├── package.json
@@ -146,7 +146,7 @@ The backend follows a layered architecture:
 
    - **LLM Service** (`src/services/llmService.ts`):
 
-     - Encapsulates Google Gemini API integration
+     - Encapsulates OpenAI API integration
      - Handles prompt engineering with system context
      - Comprehensive error handling for API failures
 
@@ -185,7 +185,7 @@ The backend follows a layered architecture:
 
 ### Provider
 
-- **Google Gemini (gemini-2.0-flash-exp, free tier compatible)**
+- **OpenAI GPT-4o-mini** (faster, cheaper, better rate limits)
 
 ### Prompt Design
 
@@ -203,9 +203,9 @@ The system prompt includes:
 
 - Full conversation history is sent to the LLM for context-aware responses
 - System prompt is prepended to every request
-- Max output tokens: 500 (for cost control)
+- Max tokens: 500 (for cost control)
 - Temperature: 0.7 (balanced creativity)
-- Uses `gemini-2.0-flash-exp` model (free tier compatible)
+- Uses `gpt-4o-mini` model (better rate limits and performance)
 
 ### Error Handling
 
@@ -310,92 +310,12 @@ Retrieve conversation history.
 }
 ```
 
-## 🎨 Design Decisions
 
-1. **Separate Backend/Frontend**: Clear separation of concerns, easier to scale and deploy independently
+### OpenAI API errors
 
-2. **TypeScript**: Type safety across the stack reduces bugs and improves developer experience
-
-3. **PostgreSQL**: Robust relational database for conversation persistence with proper indexing
-
-4. **Vite**: Fast development server and build tool for React
-
-5. **Zod**: Runtime type validation for API inputs
-
-6. **Connection Pooling**: Efficient database connection management
-
-7. **LocalStorage**: Simple session persistence without requiring authentication
-
-## ⚖️ Trade-offs & Future Improvements
-
-### Trade-offs Made
-
-1. **No Authentication**: Simplified for the assignment, but would be needed in production
-2. **LocalStorage for Sessions**: Works for single-user scenarios, but not scalable
-3. **No Rate Limiting**: Would need per-user rate limiting in production
-4. **Simple Error Handling**: Basic error messages, could be more sophisticated
-5. **No Message Editing/Deletion**: Basic CRUD, could add more features
-
-### If I Had More Time...
-
-1. **Testing**:
-
-   - Unit tests for services
-   - Integration tests for API endpoints
-   - E2E tests for chat flow
-
-2. **Performance**:
-
-   - Redis caching for frequently asked questions
-   - Message pagination for long conversations
-   - Optimistic UI updates
-
-3. **Features**:
-
-   - Message search
-   - Export conversation history
-   - Multiple conversation threads
-   - File attachments
-   - Rich text formatting
-
-4. **Monitoring**:
-
-   - Logging service (Winston/Pino)
-   - Error tracking (Sentry)
-   - Analytics for conversation metrics
-
-5. **Security**:
-
-   - Rate limiting per IP/session
-   - Input sanitization (XSS prevention)
-   - CORS configuration
-   - API authentication
-
-6. **UX Enhancements**:
-   - Dark mode
-   - Message reactions
-   - Typing indicators with better animation
-   - Sound notifications
-
-## 🐛 Troubleshooting
-
-### Backend won't start
-
-- Check that PostgreSQL is accessible
-- Verify `.env` file exists and has correct values
-- Ensure port 3001 is not in use
-
-### Database connection errors
-
-- Verify DATABASE_URL is correct
-- Check network connectivity to Neon database
-- Ensure SSL mode is properly configured
-
-### Gemini API errors
-
-- Verify GEMINI_API_KEY is correct
-- Get your free API key from [Google AI Studio](https://makersuite.google.com/app/apikey)
-- Check API key has sufficient quota (free tier has generous limits)
+- Verify OPENAI_API_KEY is correct
+- Get your API key from [OpenAI Platform](https://platform.openai.com/api-keys)
+- Check API key has sufficient credits
 - Verify network connectivity
 - For rate limit errors, wait a moment and try again
 
@@ -404,4 +324,3 @@ Retrieve conversation history.
 - Ensure backend is running on port 3001
 - Check CORS configuration
 - Verify API_BASE_URL in frontend
-

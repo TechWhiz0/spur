@@ -1,6 +1,7 @@
 # Quick Start Guide
 
 ## Prerequisites
+
 - Node.js v18+ installed
 - npm or yarn installed
 
@@ -18,15 +19,17 @@ Create a `.env` file in the `backend` folder with:
 ```env
 PORT=3001
 DATABASE_URL=your_DB
-GEMINI_API_KEY=your_gemini_api_key_here
+OPENAI_API_KEY=your_openai_api_key_here
 ```
 
 Run database migration:
+
 ```bash
 npm run migrate
 ```
 
 Start the backend:
+
 ```bash
 npm run dev
 ```
@@ -50,6 +53,7 @@ Navigate to: `http://localhost:5173`
 ### 4. Test the Chat
 
 Try asking:
+
 - "What's your return policy?"
 - "Do you ship to USA?"
 - "What are your support hours?"
@@ -57,15 +61,17 @@ Try asking:
 ## Troubleshooting
 
 **Backend errors?**
+
 - Check `.env` file exists in `backend/` folder
 - Verify database connection string is correct
 - Ensure OpenAI API key is valid
 
 **Frontend can't connect?**
+
 - Make sure backend is running on port 3001
 - Check browser console for errors
 
 **Database errors?**
+
 - Run `npm run migrate` again in the backend folder
 - Verify DATABASE_URL is correct
-

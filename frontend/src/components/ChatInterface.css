@@ -39,7 +39,8 @@
 }
 
 @keyframes pulse {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 1;
   }
   50% {
@@ -220,7 +221,9 @@
 }
 
 @keyframes typing {
-  0%, 60%, 100% {
+  0%,
+  60%,
+  100% {
     transform: translateY(0);
     opacity: 0.7;
   }
@@ -241,6 +244,12 @@
   align-items: center;
   margin: 8px 0;
   font-size: 14px;
+}
+
+.retry-countdown {
+  font-weight: 600;
+  margin-left: 4px;
+  color: #d97706;
 }
 
 .error-message button {
@@ -352,4 +361,3 @@
     font-size: 20px;
   }
 }
-
